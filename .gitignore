@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ocr-desktop/training-runs/
+ocr-desktop/evaluation-runs/
+project/models/
+project/datasets/
+project/results/
