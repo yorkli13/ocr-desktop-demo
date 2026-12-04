@@ -23,3 +23,8 @@ QTabBar::tab:selected { background: #fff; color: #134d76; font-weight: bold; }
 QProgressBar { border: 1px solid #c7d6e2; border-radius: 4px; text-align: center; color: #14263a; }
 QProgressBar::chunk { background: #79b9df; border-radius: 3px; }
 QSplitter::handle { width: 9px; background: transparent; }
+QToolButton { background: #ffffff; color: #18334b; min-height: 22px;
+              padding: 7px 21px 7px 12px; border: 1px solid #bdcedf; border-radius: 6px; }
+QToolButton:hover { background: #edf5fb; border-color: #7b9cb7; }
+QToolButton:disabled { background: #e6edf4; color: #607383; border-color: #d4dfe9; }
+QToolButton::menu-button { width: 18px; border-left: 1px solid #bdcedf; }

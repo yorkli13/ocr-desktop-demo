@@ -24,11 +24,8 @@ Demo 本身不附带算法和权重，运行识别、训练或评测前需要准
    - `project/models/det/best.pth` 和 `project/models/det/hyps/`
    - `project/models/rec/best.pth` 和 `project/models/rec/hyps/`
    - 可选方向分类权重 `project/models/cls/best.pth`
-3. **训练数据**：训练界面默认从 `OCR_DATA_ROOT` 读取数据，目录结构需包含 `model_1/split_data/ocr_dataset` 和 `model_2/split_data/ocr_dataset`。可以用环境变量覆盖默认路径：
-   ```powershell
-   $env:OCR_DATA_ROOT = "D:\path\to\ocr\dataset-root"
-   ```
-4. **评测数据**：`project/evaluate.py` 默认读取 `project/datasets/svhn/test`，也可以通过 `--dataset` 指定自己的测试集。
+3. **训练数据**：桌面训练读取 `project/datasets/icdar2013/training-data`，需要 `det_split`、`rec_split` 和 `images/crop_img`。DET 和 REC 从各自模型目录的 `public-pretrain.pth` 初始化。
+4. **评测数据**：桌面评测读取 `project/datasets/icdar2013/test`。命令行也可以通过 `--dataset` 指定其他测试集。
 5. **Python 环境**：建议 Python 3.13、PyQt5 5.15+、PyTorch 2.x。其余依赖包括 OpenCV、NumPy、PyYAML、Pillow、imgaug、Shapely、pyclipper、RapidFuzz、natsort、tqdm、six 和 cryptography。
 
 > 没有 `Lib/`、权重或数据时，工作台界面仍可启动，但识别、训练和评测会提示缺少文件。
@@ -56,8 +53,8 @@ python -B .\project\demo.py --images .\your-images --output .\project\results\de
 
 ```powershell
 python -B .\project\evaluate.py `
-  --dataset .\project\datasets\svhn\test `
-  --results .\project\results\svhn `
+  --dataset .\project\datasets\icdar2013\test `
+  --results .\project\results\icdar2013 `
   --rec .\project\models\rec\best.pth
 ```
 

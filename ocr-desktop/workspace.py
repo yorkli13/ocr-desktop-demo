@@ -1,38 +1,31 @@
 """Shared project paths and local desktop preferences."""
 import json
-import os
+import re
+import sys
 from pathlib import Path
 
 from PyQt5.QtCore import QSettings
 
 APP_DIR = Path(__file__).resolve().parent
 PROJECT = APP_DIR.parent / "project"
+sys.path.insert(0, str(PROJECT))
+from weight_paths import default_weight, valid_weight
 RUNS_DIR = APP_DIR / "training-runs"
 EVALUATION_RUNS = APP_DIR / "evaluation-runs"
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp"}
-DATA_ROOT = Path(os.environ.get("OCR_DATA_ROOT", "D:/lyk/01_深度学习/ocr/3/task_1"))
-DATASETS = {
-    "det": DATA_ROOT / "model_1/split_data/ocr_dataset",
-    "rec": DATA_ROOT / "model_2/split_data/ocr_dataset",
-}
+ICDAR = PROJECT / "datasets" / "icdar2013"
+DATA_ROOT = ICDAR / "training-data"
+DATASETS = dict.fromkeys(("det", "rec"), DATA_ROOT)
+
+
+def image_name_key(path):
+    name = Path(path).name.casefold()
+    return tuple(int(part) if index % 2 else part
+                 for index, part in enumerate(re.split(r"(\d+)", name)))
 
 
 def settings():
     return QSettings("OCR-Algorithm", "OCR-Workbench")
-
-
-def default_weight(branch):
-    return PROJECT / "models" / branch / "best.pth"
-
-
-def valid_weight(path, branch):
-    hyps = path.parent / "hyps"
-    return (
-        path.suffix.lower() == ".pth"
-        and path.is_file()
-        and (hyps / f"ocr_{branch}_config.yaml").is_file()
-        and (branch != "det" or (hyps / "ocr_det_aug_params.yaml").is_file())
-    )
 
 
 def read_record(path):

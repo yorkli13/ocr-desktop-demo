@@ -1,15 +1,23 @@
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from queue import SimpleQueue
 
+from inference_weights import inference_rec_weight
+from weight_paths import default_weight
+
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / "Lib"))
-
-
-def default_weight(branch):
-    return ROOT / "models" / branch / "best.pth"
+repository = ROOT.parent
+lib = os.environ.get("OCR_LIB")
+for location in ([Path(lib)] if lib else [
+    repository / "Lib",
+    repository.parent / "deeplearning" / "TrainPlatform" / "deeplearning" / "Lib",
+]):
+    if (location / "kenexs_dl").is_dir():
+        sys.path.insert(0, str(location))
+        break
 
 
 def main():
@@ -33,12 +41,13 @@ def main():
     from kenexs_dl.deepLearning_ocr.infer_ocr import multiple_image_ocr
 
     messages = SimpleQueue()
-    multiple_image_ocr(
-        messages, str(args.det.resolve()), str(args.rec.resolve()),
-        str(args.images.resolve()), str(ROOT), str(args.output.resolve()),
-        cls_path=str(args.cls.resolve()) if args.cls else None,
-        use_cls=args.cls is not None,
-    )
+    with inference_rec_weight(args.rec) as rec:
+        multiple_image_ocr(
+            messages, str(args.det.resolve()), str(rec),
+            str(args.images.resolve()), str(ROOT), str(args.output.resolve()),
+            cls_path=str(args.cls.resolve()) if args.cls else None,
+            use_cls=args.cls is not None,
+        )
     while not messages.empty():
         message = messages.get()
         if message == "done":
